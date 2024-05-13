@@ -1,11 +1,21 @@
 from _typeshed import Incomplete
-from typing import Any, Iterable, Optional, Callable, Tuple
+from typing import Any, Iterable, Optional, Callable, Tuple, Union, TypeAlias
 import logging
 
 context: Incomplete
 POSITIONAL_RE: Any
 NAMED_RE: Any
 logger: Incomplete
+
+'''
+class _QueryOpts(TypedDict, total=False):
+    countOnly: bool
+    order: str
+    offset: int
+    limit: int
+'''
+_QueryOpts: TypeAlias = dict[str, Any]
+
 
 class DBWrapper:
     cnx: Incomplete
@@ -52,7 +62,7 @@ class QueryProcessor:
     cursors: int
     values: dict[str, Any]
     transform: Callable
-    opts: dict[str, Any]
+    opts: _QueryOpts
     enable_group: bool
     logger: logging.Logger
 
@@ -64,16 +74,51 @@ class QueryProcessor:
                  clauses: Optional[Iterable[str]] = ...,
                  values: Optional[dict[str, Any]] = ...,
                  transform: Optional[Callable] = ...,
-                 opts: Optional[dict[str, Any]] = ...,
+                 opts: Optional[_QueryOpts] = ...,
                  enable_group: bool = ...) -> None:
         ...
 
     def countOnly(self, count: int) -> None: ...
-    def singleValue(self, strict: bool = ...) -> Optional[dict[str, Any]]: ...
+    def singleValue(self, strict: bool = ...): ...
     def execute(self) -> list[dict[str, Any]]: ...
     #def execute(self) -> None: ...
     def iterate(self) -> Iterable[dict[str, Any]]: ...
     def executeOne(self, strict: bool = ...) -> Optional[dict[str, Any]]: ...
+
+
+class QueryView:
+    tables = list[str]
+    joins = list[str]
+    joinmap = dict[str, str]
+    fieldmap = dict[str, str]
+    default_fields: Iterable[str]
+    clauses: Optional[list[str]]
+    fields: Optional[Iterable[str]]
+    opts: _QueryOpts
+    extra_joins: list
+    values: dict
+    order_map: dict[str, str]
+
+    def __init__(self,
+                 clauses: Optional[Iterable[str]] = None,
+                 fields: Optional[Iterable[str]] = None,
+                 opts: Optional[_QueryOpts] = None) -> None:
+        ...
+
+    @property
+    def query(self): ...
+
+
+    def get_query(self): ...
+    def get_fields(self, fields): ...
+    def check_opts(self) -> None: ...
+    def map_field(self, field): ...
+    def get_clauses(self): ...
+    def get_joins(self): ...
+    def execute(self): ...
+    def executeOne(self, strict: bool = False): ...
+    def iterate(self): ...
+    def singleValue(self, strict: bool = True): ...
 
 def get_event() -> int: ...
 def nextval(sequence: str) -> int: ...
@@ -167,3 +212,58 @@ class BulkInsertProcessor:
     def add_record(self, **kwargs: Any) -> None: ...
     def execute(self) -> None: ...
     def _one_insert(self, data: dict[str, Any]) -> None: ...
+
+class UpsertProcessor(InsertProcessor):
+    keys: Optional[Iterable[str]]
+    skip_dup: bool
+
+    def __init__(
+            self,
+            table,
+            data: Optional[dict[str, Any]] = None,
+            rawdata: Optional[dict] = None,
+            keys: Optional[Iterable[str]]  = None,
+            skip_dup: bool = False) -> None:
+        ...
+
+def _applyQueryOpts(
+        results: list[dict[str, Any]],
+        queryOpts: _QueryOpts) -> Union[int, list[dict]]:
+    ...
+
+def _dml(
+    operation: str,
+    values: dict[str, Any],
+    log_errors: bool = True):
+    ...
+
+
+def _fetchMulti(
+    query: str,
+    values: dict[str, Any]):
+    ...
+
+def _fetchSingle(
+        query: str,
+        values: dict[str, Any],
+        strict: bool = False):
+    ...
+
+def _singleValue(
+        query: str,
+        values: Optional[dict[str, Any]] = None,
+        strict: bool =True):
+    ...
+
+def _multiRow(
+        query: str,
+        values: dict[str, Any],
+        fields: Iterable[str]):
+    ...
+
+def _singleRow(
+        query: str,
+        values: dict[str, Any],
+        fields: Iterable[str],
+        strict: bool = False):
+    ...

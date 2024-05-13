@@ -1,6 +1,6 @@
 from _typeshed import Incomplete
 from koji.util import encode_datetime_recurse as encode_datetime_recurse
-from typing import Callable, Optional
+from typing import Callable, Optional, overload
 
 callbacks: dict[str, list[Callable]]
 
@@ -20,7 +20,7 @@ class PluginTracker:
             self,
             name: str,
             path: Optional[str] = ...,
-            reload: bool = ...) -> Callable
+            reload: bool = ...) -> Callable:
         ...
 
     def get(
@@ -28,9 +28,11 @@ class PluginTracker:
             name: str) -> Callable:
         ...
 
+    @overload
     def pathlist(self, path: str) -> str:
         ...
 
+    @overload
     def pathlist(self, path: list[str]) -> list[str]:
         ...
 

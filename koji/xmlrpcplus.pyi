@@ -1,5 +1,5 @@
 import types
-import six.moves.xmlrpc_client as xmlrpc_client
+#import six.moves.xmlrpc_client as xmlrpc_client
 from _typeshed import Incomplete
 from typing import Callable, Optional, Union
 
@@ -9,7 +9,7 @@ Fault: Incomplete
 DateTime: Incomplete
 
 
-class ExtendedMarshaller(xmlrpc_client.Marshaller):
+class ExtendedMarshaller(object):
     dispatch: Incomplete
 
     def dump_generator(
@@ -40,5 +40,5 @@ def dumps(
         methodresponse: Optional[Union[bool, int]] = ...,
         encoding: Optional[str] = ...,
         allow_none: Union[bool, int] = ...,
-        marshaller: Optional[xmlrpc_client.Marshaller] = ...) -> str:
+        marshaller: Optional[Incomplete] = ...) -> str:
     ...

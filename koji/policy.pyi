@@ -9,7 +9,7 @@ class BaseSimpleTest:
     def __init__(self, str: str) -> None:
         ...
 
-    def run(self, data: dict) -> None:
+    def run(self, data: dict):
         ...
 
 

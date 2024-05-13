@@ -29,7 +29,7 @@ class _RepoInfo(TypedDict):
 
 class _TagInfo(TypedDict):
     arches: str
-    extra: Dict[str, str]
+    extra: dict[str, str]
     id: int
     locked: bool
     maven_include_all: bool
@@ -41,7 +41,7 @@ class _TagInfo(TypedDict):
 
 class _TaskInfo(TypedDict):
     arch: str
-    awaited: Union[bool, None]
+    awaited: Optional[bool]
     channel_id: int
     completion_time: str
     completion_ts: float
@@ -91,7 +91,7 @@ def parse_task_params(
     ...
 
 
-LEGACY_SIGNATURES: Dict[str, list]
+LEGACY_SIGNATURES: dict[str, list]
 
 
 class BaseTaskHandler:
@@ -121,7 +121,7 @@ class BaseTaskHandler:
     def handler(self) -> None:
         ...
 
-    def run(self) -> None:
+    def run(self):
         ...
 
     def weight(self) -> float:
@@ -222,12 +222,12 @@ class FakeTask(BaseTaskHandler):
     Methods: List[str]
     Foreground: bool = ...
 
-    def handler(self, *args: list):
+    def handler(self, *args: list) -> None: # type: ignore[override]
         ...
 
 
 class SleepTask(BaseTaskHandler):
-    def handler(self, n: int) -> None:
+    def handler(self, n: int) -> None: # type: ignore[override]
         ...
 
 
@@ -237,7 +237,7 @@ class ForkTask(BaseTaskHandler):
 
 
 class WaitTestTask(BaseTaskHandler):
-    def handler(self, count: int, seconds: int = ...) -> None:
+    def handler(self, count: int, seconds: int = ...) -> None: # type: ignore[override]
         ...
 
 
@@ -257,25 +257,25 @@ class ShutdownTask(BaseTaskHandler):
 
 
 class RestartTask(BaseTaskHandler):
-    def handler(self, host: _HostInfo) -> str:
+    def handler(self, host: _HostInfo) -> str: # type: ignore[override]
         ...
 
 
 class RestartVerifyTask(BaseTaskHandler):
-    def handler(self, task_id: int, host: _HostInfo) -> None:
+    def handler(self, task_id: int, host: _HostInfo) -> None: # type: ignore[override]
         ...
 
 
 class RestartHostsTask(BaseTaskHandler):
-    def handler(self, options: Optional[Dict[str, Any]] = ...) -> None:
+    def handler(self, options: Optional[dict[str, Any]] = ...) -> None:
         ...
 
 
 class DependantTask(BaseTaskHandler):
-    def handler(
+    def handler( # type: ignore[override]
             self,
             wait_list: List[int],
-            task_list: List[int]) -> None:
+            task_list: List[int]) -> None: 
         ...
 
 
@@ -287,5 +287,5 @@ class MultiPlatformTask(BaseTaskHandler):
             build_target: int,
             build: int,
             repo_id: int,
-            **opts: Dict[str, Any]):
+            **opts: dict[str, Any]):
         ...

@@ -1,7 +1,6 @@
 from _typeshed import Incomplete
 import io
 import logging
-from build.lib.koji import ClientSession
 import koji
 from koji.tasks import safe_rmtree, BaseTaskHandler
 from koji.util import (

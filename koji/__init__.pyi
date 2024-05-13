@@ -939,6 +939,7 @@ _TagGroups: TypeAlias = List[_TagGroup]
 # specs
 _ArchiveSpec = Union[int, str, _ArchiveInfo]
 _BuildSpec: TypeAlias = Union[int, str, _BuildInfo]
+_BuildSpecs: Iterable[_BuildSpec]
 _CGSpec: TypeAlias = Union[int, str]
 _ChannelSpec = Union[int, str, _ChannelInfo]
 _GroupSpec = Union[int, str]
@@ -953,7 +954,7 @@ _UserSpec = Union[int, str, _UserInfo]
 # koji/__init__.py part
 
 class Enum(dict):
-    def get(
+    def get( # type: ignore[override]
             self,
             key: Union[str, int],
             default: Optional[Union[str, int]] = None):
@@ -1403,7 +1404,7 @@ class ClientSession:
 
     def chainMaven(
             self,
-            builds: _BuildSpecs,
+            builds: _BuildSpec,
             target: str,
             opts: _Options = None,
             priority: Optional[int] = None,
@@ -1809,7 +1810,7 @@ class ClientSession:
     def getRepo(
             self,
             tag: Union[int, str],
-            state: Optional[_RepoState] = None,
+            state: Optional[int] = None,
             event: Optional[int] = None,
             dist: bool = False) -> _RepoInfo:
         ...
@@ -2050,7 +2051,7 @@ class ClientSession:
             archiveID: Optional[int] = None,
             taskID: Optional[int] = None,
             buildrootID: Optional[int] = None,
-            queryOpts: Optional[_QueryOptsType] = None) -> BuildRootInfos:
+            queryOpts: Optional[_QueryOptsType] = None) -> _BuildRootInfos:
         ...
 
     def listBuilds(
@@ -2760,7 +2761,7 @@ class SplicedSigStreamReader(io.RawIOBase):
     def readable(self) -> bool:
         ...
 
-    def readinto(
+    def readinto( # type: ignore[override]
             self,
             b: bytes) -> int:
         ...
@@ -2786,7 +2787,7 @@ class POMHandler(xml.sax.handler.ContentHandler):
     def __init__(self, values: list, fields: dict) -> None:
         ...
 
-    def startElement(self, name: str, attrs: dict) -> None:
+    def startElement(self, name: str, attrs: dict) -> None: # type: ignore[override]
         ...
 
     def characters(self, content: str) -> None:
@@ -2868,5 +2869,15 @@ def fixEncodingRecurse(
         fallback: Optional[str] = 'iso8859-15',
         remove_nonprintable: bool = False):
     ...
-#
-# The end.
+
+def gen_draft_release(
+        target_release: str,
+        build_id: int
+    ) -> str:
+    ...
+
+def parse_target_release(
+        draft_release: str
+    ) -> str:
+    ...
+    )
