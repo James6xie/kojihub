@@ -6,7 +6,6 @@
 import kojihub
 import logging
 import os
-import shutil
 
 import koji
 from koji.context import context
@@ -67,7 +66,7 @@ def taskRepoDone(task_id, repos, repodir_nvr, topurl, task_link):
             koji.pathinfo.topdir, 'repos-tasks', 'tasks', str(task_id % 10000), str(task_id))
     repo_urls = recursive_walk(files_dir, repo_urls, topurl, task_link)
 
-    shutil.rmtree(joinpath(
+    koji.util.rmtree(joinpath(
         koji.pathinfo.work(), '/'.join(rp.split(str(task_id))[:1]), str(task_id)))
     return repo_urls, files_dir, old_repodir
 
