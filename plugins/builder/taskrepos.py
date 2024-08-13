@@ -59,7 +59,8 @@ class TaskReposTask(koji.tasks.BaseTaskHandler):
             '--checksum=sha256',
             '--general-compress-type=gz',
             '--pkglist=pkglist',
-            self.options.topdir,
+            '--location-prefix=""',
+            '.',
         ]
         self.logger.debug('Running: %s' % " ".join(cmd))
 
@@ -106,6 +107,7 @@ class TaskReposTask(koji.tasks.BaseTaskHandler):
         pkglist = []
         for rpm in rpms:
             url = joinpath(remote_pi.work(), rpm)
+            url = f'toplink{url}'
             arch = rpm.split('.')[-2]
             dest = joinpath(repodir, arch)
             if dest not in dest_dirs:
