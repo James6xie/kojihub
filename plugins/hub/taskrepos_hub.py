@@ -3,16 +3,16 @@
 # plugin has a config file.  This hub plugin has no config file.
 
 
-import kojihub
 import logging
 import os
 
 import koji
+import kojihub
 from koji.context import context
-from koji.plugin import export, export_in, callback
+from koji.plugin import export_in, callback
 from koji.util import joinpath, safer_move, rmtree
 
-__all__ = ('taskrepos', 'tasksRepoNotifications', 'taskRepoDone')
+__all__ = ('taskrepos', 'taskRepoNotifications', 'taskRepoDone')
 
 
 logger = logging.getLogger('koji.hub')
@@ -32,7 +32,7 @@ def recursive_walk(dirpath, repo_urls, topurl, task_link):
     return repo_urls
 
 
-@export
+@export_in('host')
 def taskRepoDone(task_id, repos, repodir_nvr, topurl, task_link):
     repo_urls = []
     old_repodir = None
@@ -78,7 +78,7 @@ def taskrepos(cbtype, *args, **kws):
     task_id = kws['info']['id']
     task = kojihub.Task(task_id)
     taskinfo = task.getInfo()
-    if taskinfo['method'] != 'buildArch' or taskinfo['state'] != koji.TASK_STATES['CLOSED']:
+    if taskinfo['method'] != 'build' or taskinfo['state'] != koji.TASK_STATES['CLOSED']:
         return
     task_link = True
 
@@ -86,11 +86,11 @@ def taskrepos(cbtype, *args, **kws):
 
 
 @export_in('host')
-def tasksRepoNotifications(task_id, data):
+def taskRepoNotifications(task_id, data):
     if context.opts.get('DisableNotifications'):
         return
     email_domain = context.opts['EmailDomain']
     email = f"{data['owner']}@{email_domain}"
 
     data['task_id'] = task_id
-    kojihub.make_task('tasksRepoNotifications', [email, data])
+    kojihub.make_task('taskRepoNotifications', [email, data])
