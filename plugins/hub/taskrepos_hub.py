@@ -18,20 +18,6 @@ __all__ = ('taskrepos', 'taskRepoNotifications', 'taskRepoDone')
 logger = logging.getLogger('koji.hub')
 
 
-def recursive_walk(dirpath, repo_urls, topurl, task_link):
-    for root, dir, files in os.walk(dirpath):
-        if dir:
-            for subfolder in dir:
-                recursive_walk(subfolder, repo_urls, topurl, task_link)
-        if task_link:
-            folder_name_part = root[root.find('repos-tasks'):]
-        else:
-            folder_name_part = root[root.find('tasks'):]
-        for filename in files:
-            repo_urls.append(joinpath(topurl, folder_name_part, filename))
-    return repo_urls
-
-
 @export_in('host')
 def taskRepoDone(task_id, repos, repodir_nvr, topurl, task_link):
     repo_urls = []
@@ -46,6 +32,7 @@ def taskRepoDone(task_id, repos, repodir_nvr, topurl, task_link):
         if not os.path.exists(src):
             raise koji.GenericError("uploaded file missing: %s" % src)
         safer_move(src, taskfile)
+        repo_urls.append(taskfile)
 
     if task_link:
         task_dir_with_id = joinpath(
@@ -59,12 +46,18 @@ def taskRepoDone(task_id, repos, repodir_nvr, topurl, task_link):
             rmtree(reponvr_dir)
         os.symlink(task_dir_with_id, reponvr_dir)
 
+    for i in range(0, len(repo_urls) - 1):
+        if task_link:
+            repo_urls[i] = repo_urls[i].replace(
+                joinpath(koji.pathinfo.topdir, 'repos-tasks', 'tasks', str(task_id % 10000),
+                         str(task_id)), reponvr_dir)
+        repo_urls[i] = repo_urls[i].replace(koji.pathinfo.topdir, topurl)
+
     if task_link:
         files_dir = reponvr_dir
     else:
         files_dir = joinpath(
             koji.pathinfo.topdir, 'repos-tasks', 'tasks', str(task_id % 10000), str(task_id))
-    repo_urls = recursive_walk(files_dir, repo_urls, topurl, task_link)
 
     koji.util.rmtree(joinpath(
         koji.pathinfo.work(), '/'.join(rp.split(str(task_id))[:1]), str(task_id)))

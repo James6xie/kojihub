@@ -89,22 +89,20 @@ class TaskReposTask(BaseTaskHandler):
 
     def build_arches(self, rpms):
         arches = set()
-        for rpm in rpms:
-            if isinstance(rpm, str):
-                rpm = koji.parse_NVRA(os.path.basename(rpm))
-            if rpm['arch'] == 'src':
+        for rpm, arch in rpms:
+            if arch == 'src':
                 continue
-            arches.add(rpm['arch'])
+            if arch not in arches:
+                arches.add(arch)
         return arches
 
     def create_pkg_list(self, rpms, repodir):
         remote_pi = koji.PathInfo(topdir='')
         dest_dirs = []
         pkglist = []
-        for rpm in rpms:
+        for rpm, arch in rpms:
             url = joinpath(remote_pi.work(), rpm)
             url = f'toplink{url}'
-            arch = rpm.split('.')[-2]
             dest = joinpath(repodir, arch)
             if dest not in dest_dirs:
                 dest_dirs.append(dest)
@@ -127,30 +125,27 @@ class TaskReposTask(BaseTaskHandler):
                 repotype = 'scratch'
         info = None
         rpms = []
-        results = {
-            'rpms': [],
-            'srpms': [],
-        }
+        srpms = []
+        results = []
         for taskinfo in tasksinfo:
             task_result = self.session.getTaskResult(taskinfo['id'])
-            results['rpms'].extend(task_result['rpms'])
-            results['srpms'].extend(task_result['srpms'])
-        if results['srpms'] != []:
-            srpm = results['srpms'][0]
-            srpmname = os.path.basename(results['srpms'][0])
-            info = koji.parse_NVRA(srpmname)
-        if info is None:
-            raise koji.GenericError("SRPM is missing.")
-        if results['rpms'] != []:
-            rpms.extend(results['rpms'])
+            for tr_rpm in task_result['rpms']:
+                results.append([tr_rpm, taskinfo['arch']])
+            if task_result['srpms'] != []:
+                srpms.extend([task_result['srpms'][0], taskinfo['arch']])
+                srpmname = os.path.basename(task_result['srpms'][0])
+                info = koji.parse_NVRA(srpmname)
+            if info is None:
+                raise koji.GenericError("SRPM is missing.")
+            if results != []:
+                rpms.extend(results)
         repodir = joinpath(self.workdir, info['name'], info['version'], info['release'])
         repodir_nvr = joinpath(repotype, info['name'], info['version'], info['release'])
         nvr = '%s-%s-%s' % (info['name'], info['version'], info['release'])
 
         koji.ensuredir(repodir)
-
         self.create_pkg_list(rpms, repodir)
-        rpms.append(srpm)
+        rpms.append(srpms)
         for arch in self.build_arches(rpms):
             self.gen_repodata(joinpath(repodir, arch))
         for arch in self.build_arches(rpms):
