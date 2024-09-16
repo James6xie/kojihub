@@ -46,7 +46,7 @@ def taskRepoDone(task_id, repos, repodir_nvr, topurl, task_link):
             rmtree(reponvr_dir)
         os.symlink(task_dir_with_id, reponvr_dir)
 
-    for i in range(0, len(repo_urls) - 1):
+    for i in range(0, len(repo_urls)):
         if task_link:
             repo_urls[i] = repo_urls[i].replace(
                 joinpath(koji.pathinfo.topdir, 'repos-tasks', 'tasks', str(task_id % 10000),
@@ -62,6 +62,8 @@ def taskRepoDone(task_id, repos, repodir_nvr, topurl, task_link):
     koji.util.rmtree(joinpath(
         koji.pathinfo.work(), '/'.join(rp.split(str(task_id))[:1]), str(task_id)))
     return repo_urls, files_dir, old_repodir
+    #return files_dir, old_repodir
+    #return repo_urls
 
 
 @callback('postTaskStateChange')

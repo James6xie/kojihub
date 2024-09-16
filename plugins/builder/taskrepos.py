@@ -214,6 +214,7 @@ module_hotfixes=1
                 repos.append([uploadpath, fn])
                 repo_files.append(relpath)
         return repo_files, repos, repopath_part
+        #return repopath_part
 
     def handler(self, task_id, task_link=False):
         read_config()
@@ -221,16 +222,16 @@ module_hotfixes=1
         if not isinstance(task_id, int):
             task_id = int(task_id)
         taskinfo = self.session.getTaskInfo(task_id, request=True)
-        policy_data = {
-            'user_id': taskinfo['owner'],
-        }
-        self.session.host.assertPolicy('taskrepos', policy_data)
         if not taskinfo:
             raise koji.BuildError('Invalid task ID: %s' % task_id)
         if taskinfo['method'] != 'build':
             raise koji.BuildError('%s is not a build task' % task_id)
         if taskinfo['state'] != 2:
-            raise koji.BuildError('task %s has not completed successfully' % taskinfo['id'])
+            raise koji.BuildError('task %s has not completed successfully' % task_id)
+        policy_data = {
+            'user_id': taskinfo['owner'],
+        }
+        self.session.host.assertPolicy('taskrepos', policy_data)
         buildarch_subtasks = [subtask for subtask in self.session.getTaskChildren(task_id)
                               if subtask['method'] == 'buildArch']
         repodir, repodir_nvr, data['nvr'] = self.create_repos(buildarch_subtasks)
@@ -245,7 +246,7 @@ module_hotfixes=1
         return [uploadpath, repo_files]
 
 
-class taskRepoNotifications(BaseTaskHandler):
+class TaskRepoNotifications(BaseTaskHandler):
     Methods = ['taskRepoNotifications']
     _taskWeight = 0.1
 
