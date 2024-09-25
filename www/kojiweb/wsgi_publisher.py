@@ -20,6 +20,7 @@
 #       Mike McLean <mikem@redhat.com>
 
 import cgi
+import html
 import inspect
 import logging
 import os.path
@@ -250,7 +251,7 @@ class Dispatcher(object):
             if field.filename:
                 val = field
             else:
-                val = field.value
+                val = html.escape(field.value)
             data.setdefault(field.name, []).append(val)
         # replace singleton lists with single values
         # XXX - this is a bad practice, but for now we strive to emulate mod_python.publisher
