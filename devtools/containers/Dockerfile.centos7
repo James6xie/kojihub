@@ -1,5 +1,9 @@
 FROM quay.io/centos/centos:7
+ARG EXTRA_PKGS
 RUN \
+  sed -i s/mirror.centos.org/vault.centos.org/g /etc/yum.repos.d/CentOS-*.repo && \
+  sed -i s/^#.*baseurl=http/baseurl=http/g /etc/yum.repos.d/CentOS-*.repo && \
+  sed -i s/^mirrorlist=http/#mirrorlist=http/g /etc/yum.repos.d/CentOS-*.repo && \
   yum -y update && \
   yum install -y \
     dnf \
@@ -15,7 +19,10 @@ RUN \
   yum install -y \
     python-defusedxml \
     python-pip \
-    python-psycopg2 && \
+    python-psycopg2 \
+    ${EXTRA_PKGS} && \
   yum clean all && \
-  pip install -U 'pip==9.0.1' && \
+  pip install -U 'pip==9.0.3' \
+  --trusted-host pypi.org --trusted-host pypi.python.org --trusted-host files.pythonhosted.org \
+  --upgrade && \
   pip install -U tox

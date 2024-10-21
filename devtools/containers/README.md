@@ -27,10 +27,14 @@ Or CentOS with py3 as an example:
 
 Or CentOS with py2 as an example:
 
-    docker build -t koji_test_centos:7 --no-cache -f Dockerfile.centos8
+    docker build -t koji_test_centos:7 --no-cache -f Dockerfile.centos7
     docker run --rm -v $PWD:/koji --name koji_test koji_test_centos:7 bash -c "cd /koji && tox -e py2"
 
 When running with Podman and SELinux enabled, use the "--security-opt
 label=disable" option:
 
     podman run --rm -v $PWD:/koji --security-opt label=disable --name koji_test koji_test_fedora:39 bash -c "cd /koji && ls -l /koji && tox -e flake8,py3,bandit"
+
+One build argument - `EXTRA_PKGS` is provided to install custom packages while building images (for CentOS* and Fedora 39+), like:
+
+    docker build --build-arg EXTRA_PKGS="git make" -t koji_test_centos:7 --no-cache -f Dockerfile.centos7
