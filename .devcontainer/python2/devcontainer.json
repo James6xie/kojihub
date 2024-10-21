@@ -1,0 +1,29 @@
+// For format details, see https://aka.ms/devcontainer.json. For config options, see the
+// README at: https://github.com/devcontainers/templates/tree/main/src/python
+{
+	"name": "centos7-python2-devel",
+
+	// "image": "quay.io/centos/centos:7",
+	"build": {
+		"dockerfile": "../../devtools/containers/Dockerfile.centos7",
+		"args": {
+			"EXTRA_PKGS": "git vim make"
+		}
+	},
+
+	"shutdownAction": "stopContainer",
+
+	"postCreateCommand": "PIP_CMD=pip bash .devcontainer/on_create.sh",
+
+	"remoteUser": "root",
+
+	"customizations": {
+		"vscode": {
+			"extensions": [
+				"ms-python.python",
+				"ms-python.vscode-pylance",
+				"ms-python.isort"
+			]
+		}
+	}
+}
