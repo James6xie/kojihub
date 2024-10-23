@@ -7,7 +7,7 @@
 	"build": {
 		"dockerfile": "../../devtools/containers/Dockerfile.centos7",
 		"args": {
-			"EXTRA_PKGS": "git vim make"
+			"EXTRA_PKGS": "git vim make bash-completion"
 		}
 	},
 
@@ -22,7 +22,8 @@
 			"extensions": [
 				"ms-python.python",
 				"ms-python.vscode-pylance",
-				"ms-python.isort"
+				"ms-python.isort",
+				"ms-azuretools.vscode-docker"
 			]
 		}
 	}

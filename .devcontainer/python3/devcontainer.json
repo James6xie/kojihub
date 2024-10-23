@@ -6,7 +6,7 @@
 	"build": {
 		"dockerfile": "../../devtools/containers/Dockerfile.f39",
 		"args": {
-			"EXTRA_PKGS": "git vim make python3-pip"
+			"EXTRA_PKGS": "git vim make bash-completion python3-pip"
 		}
 	},
 
@@ -21,7 +21,8 @@
 			"extensions": [
 				"ms-python.python",
 				"ms-python.vscode-pylance",
-				"ms-python.isort"
+				"ms-python.isort",
+				"ms-azuretools.vscode-docker"
 			]
 		}
 	}
