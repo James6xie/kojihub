@@ -2680,6 +2680,27 @@ def repoinfo(environ, repoID):
     return _genHTML(environ, 'repoinfo.chtml')
 
 
+def reporequest(environ, reqID):
+    values = _initValues(environ, 'Repo Request', 'tags')
+    server = _getServer(environ)
+
+    req_id = int(reqID)
+    values['req_id'] = req_id
+    rows = server.repo.queryQueue([['id', '=', req_id]], '**')
+    if rows:
+        req = rows[0]
+    else:
+        req = None
+    if req['at_event']:
+        values['at_event'] = server.getEvent(req['at_event'])
+    elif req['min_event']:
+        values['min_event'] = server.getEvent(req['min_event'])
+    else:
+        # invalid, but technically not blocked in db
+        values['min_event'] = None
+    values['req'] = req
+    return _genHTML(environ, 'reporequest.chtml')
+
 def activesession(environ, start=None, order=None):
     values = _initValues(environ, 'Active sessions', 'activesession')
     server = _getServer(environ)
