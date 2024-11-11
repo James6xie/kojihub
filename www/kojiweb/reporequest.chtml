@@ -1,3 +1,4 @@
+#import json
 #import koji
 #from kojiweb import util
 
@@ -19,6 +20,9 @@ Repo request $req_id not found.
   <tr><th>Minimum event</th><td>$min_event.id ($util.formatTimeLong($min_event.ts))</td><th></tr>
   #else
   <tr><th>Invalid event</th><td>Unable to determine event for request</td><th></tr>
+  #end if
+  #if $req.opts
+  <th>Options</th><td class="usertext">$json.dumps($req.opts, indent=4)</td>
   #end if
   #if $req.repo_id
   <tr><th>Fulfilled by repo</th><td><a href="repoinfo?repoID=$req.repo_id">$req.repo_id</a</td></tr>
