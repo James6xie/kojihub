@@ -14,7 +14,14 @@
   #end if
   #set $state = $util.repoState($repo.state)
   <tr><th>State</th><td class="repo$state">$state</td></tr>
-  <tr><th>Event</th><td>$repo.create_event ($util.formatTimeLong($repo.create_ts))</td></tr>
+  <tr><th>Created from Event</th><td>$repo.create_event ($util.formatTimeLong($repo.create_ts))</td></tr>
+  #if $repo.begin_event
+  #if $repo.end_event
+  <tr><th>Event range</th><td>$repo.begin_event ... $repo.end_event</td></tr>
+  #else
+  <tr><th>Event range</th><td>$repo.begin_event ... </td></tr>
+  #end if
+  #end if
   #if $repo.state != koji.REPO_STATES['DELETED']
   <tr><th>URL</th><td><a href="$url">repodata</a></td></tr>
   <tr><th>Repo json</th><td><a href="$repo_json">repo.json</a></td></tr>
