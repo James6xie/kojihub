@@ -21,6 +21,13 @@
   #end if
   <tr><th>Dist repo?</th><td class="$str($repo.dist).lower()">#if $repo.dist then 'yes' else 'no'#</td></tr>
   <tr><th>Number of buildroots: </th><td><a href="buildroots?repoID=$repo.id">$numBuildroots</a></td></tr>
+  #if $requests
+  <tr><th>Fulfills requests:</th><td>
+    #for req in $requests
+    <a href="reporequest?reqID=$req.id">$req.id</a>
+    #end for
+  </td/></tr>
+  #end if
 </table>
 #else
 Repo $repo_id not found.
