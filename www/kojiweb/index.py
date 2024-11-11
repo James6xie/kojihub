@@ -2688,10 +2688,9 @@ def reporequest(environ, reqID):
     req_id = int(reqID)
     values['req_id'] = req_id
     rows = server.repo.queryQueue([['id', '=', req_id]], '**')
-    if rows:
-        req = rows[0]
-    else:
-        req = None
+    if not rows:
+        raise koji.GenericError("No such repo request: %s" % req_id)
+    req = rows[0]
     if req['at_event']:
         values['at_event'] = server.getEvent(req['at_event'])
     elif req['min_event']:
@@ -2701,6 +2700,43 @@ def reporequest(environ, reqID):
         values['min_event'] = None
     values['req'] = req
     return _genHTML(environ, 'reporequest.chtml')
+
+
+def reporequests(environ, active="true", tag=None, start=None, order=None):
+    values = _initValues(environ, 'Repo Requests', 'tags')
+    server = _getServer(environ)
+
+    clauses = []
+    desc_parts = []
+    if active.lower() == 'all':
+        desc_parts.append('All repo requests')
+    elif active.lower() in ('false', 'no', '0'):
+        desc_parts.append('Inactive repo requests')
+        clauses.append(["active", False])
+        active = 'false'
+    else:
+        desc_parts.append('Active repo requests')
+        clauses.append(["active", True])
+        active = 'true'
+    if tag:
+        taginfo = server.getTag(tag, strict=True)
+        clauses.append(["tag_id", taginfo['id']])
+        desc_parts.append('for tag %(name)s' % tag)
+        tag = taginfo['id']
+    else:
+        tag = None
+    if order is None:
+        order = '-id'
+    values['desc'] = ' '.join(desc_parts)
+    values['order'] = order
+    values['active'] = active
+    values['tag'] = tag
+    kojiweb.util.paginateMethod(server, values, 'repo.queryQueue',
+                                args=(clauses, '**'),
+                                start=start, dataName='reqs', prefix='req', order=order,
+                                optsarg='opts')
+    return _genHTML(environ, 'reporequests.chtml')
+
 
 def activesession(environ, start=None, order=None):
     values = _initValues(environ, 'Active sessions', 'activesession')
