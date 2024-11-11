@@ -2721,7 +2721,7 @@ def reporequests(environ, active="true", tag=None, start=None, order=None):
     if tag:
         taginfo = server.getTag(tag, strict=True)
         clauses.append(["tag_id", taginfo['id']])
-        desc_parts.append('for tag %(name)s' % tag)
+        desc_parts.append('for tag %(name)s' % taginfo)
         tag = taginfo['id']
     else:
         tag = None
