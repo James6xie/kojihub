@@ -15,6 +15,8 @@
   #end if
   #set $state = $util.repoState($repo.state)
   <tr><th>State</th><td class="repo$state">$state</td></tr>
+  <tr><th>Created</th><td>$util.formatTimeLong($repo.creation_ts)</td></tr>
+  <tr><th>State changed</th><td>$util.formatTimeLong($repo.state_ts)</td></tr>
   <tr><th>Created from Event</th><td>$repo.create_event ($util.formatTimeLong($repo.create_ts))</td></tr>
   #if $repo.begin_event
   #if $repo.end_event

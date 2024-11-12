@@ -46,7 +46,7 @@
         <a href="reporequests?start=#echo $reqStart - $reqRange #$P($self, *Pvars)">&lt;&lt;&lt;</a>
         #end if
         #if $totalReqs != 0
-        <strong>Reqs #echo $reqStart + 1 # through #echo $reqStart + $reqCount # of $totalReqs</strong>
+        <strong>Requests #echo $reqStart + 1 # through #echo $reqStart + $reqCount # of $totalReqs</strong>
         #end if
         #if $reqStart + $reqCount < $totalReqs
         <a href="reporequests?start=#echo $reqStart + $reqRange#$P($self, *Pvars)">&gt;&gt;&gt;</a>
@@ -69,7 +69,7 @@
           <td>
             <a href="taginfo?tagID=$req.tag_id">$req.tag_name</a>
             #if not $tag
-            <a href="reporequests?tag=$req.tag_name$P($self, 'active', 'order')">↻</a>
+            <a href="reporequests?tag=$req.tag_id$P($self, 'active', 'order')">↻</a>
             #end if
           </td>
           <td>$req.active</td>
