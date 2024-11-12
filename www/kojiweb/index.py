@@ -2709,7 +2709,7 @@ def reporequests(environ, active="true", tag=None, start=None, order=None):
     clauses = []
     desc_parts = []
     if active.lower() == 'all':
-        desc_parts.append('All repo requests')
+        desc_parts.append('Recent repo requests')
     elif active.lower() in ('false', 'no', '0'):
         desc_parts.append('Inactive repo requests')
         clauses.append(["active", False])
@@ -2719,10 +2719,10 @@ def reporequests(environ, active="true", tag=None, start=None, order=None):
         clauses.append(["active", True])
         active = 'true'
     if tag:
-        taginfo = server.getTag(tag, strict=True)
+        taginfo = server.getTag(_convert_if_int(tag), strict=True)
         clauses.append(["tag_id", taginfo['id']])
         desc_parts.append('for tag %(name)s' % taginfo)
-        tag = taginfo['id']
+        tag = taginfo['name']
     else:
         tag = None
     if order is None:

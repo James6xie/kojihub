@@ -8,8 +8,30 @@
 
   <h4>$desc</h4>
   <table class="data-list">
+      <td colspan="6">
+        <form action="">
+        <table class="nested">
+          <tr><td>
+              <strong>Active</strong>:
+          </td><td>
+              <select name="active" class="filterlist" onchange="javascript: window.location = 'reporequests?active=' + this.value + '$P($self, 'tag', 'order')';">
+                <option value="true" #if $active == 'true' then 'selected' else ''#>true</option>
+                <option value="false" #if $active == 'false' then 'selected' else ''#>false</option>
+                <option value="all" #if $active == 'all' then 'selected' else ''#>all</option>
+              </select>
+          </td>
+          <td>
+              <strong>Tag</strong>:
+          </td><td>
+              <input type="text" name="tag" value="$tag"/>
+          </td>
+          </tr>
+        </table>
+        </form>
+      </td>
+    </tr>
     <tr>
-      <td class="paginate" colspan="5">
+      <td class="paginate" colspan="6">
         #if $len($reqPages) > 1
         <form class="pageJump" action="">
           Page:
