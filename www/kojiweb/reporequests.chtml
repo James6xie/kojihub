@@ -66,7 +66,12 @@
         <tr class="$util.rowToggle($self)">
           <td><a href="reporequest?reqID=$req.id">$req.id</a></td>
           <td>$req.priority</td>
-          <td><a href="taginfo?tagID=$req.tag_id">$req.tag_name</a></td>
+          <td>
+            <a href="taginfo?tagID=$req.tag_id">$req.tag_name</a>
+            #if not $tag
+            <a href="reporequests?tag=$req.tag_name$P($self, 'active', 'order')">↻</a>
+            #end if
+          </td>
           <td>$req.active</td>
           #if $req.task_id
           <td><a href="taskinfo?taskID=$req.task_id">$req.task_id</a></td>
@@ -90,7 +95,7 @@
         #if $len($reqPages) > 1
         <form class="pageJump" action="">
           Page:
-          <select onchange="javascript: window.location = 'reporequests?start=' + this.value * $reqRange + '$util.passthrough($self, 'userID', 'tagID', 'order', 'childID')';">
+          <select onchange="javascript: window.location = 'reporequests?start=' + this.value * $reqRange + '$P($self, *Pvars)';">
             #for $pageNum in $reqPages
             <option value="$pageNum"#if $pageNum == $reqCurrentPage then ' selected' else ''#>#echo $pageNum + 1#</option>
             #end for
@@ -98,13 +103,13 @@
         </form>
         #end if
         #if $reqStart > 0
-        <a href="reporequests?start=#echo $reqStart - $reqRange #$util.passthrough($self, 'userID', 'tagID', 'order', 'childID')">&lt;&lt;&lt;</a>
+        <a href="reporequests?start=#echo $reqStart - $reqRange #$P($self, *Pvars)">&lt;&lt;&lt;</a>
         #end if
         #if $totalReqs != 0
         <strong>Reqs #echo $reqStart + 1 # through #echo $reqStart + $reqCount # of $totalReqs</strong>
         #end if
         #if $reqStart + $reqCount < $totalReqs
-        <a href="reporequests?start=#echo $reqStart + $reqRange#$util.passthrough($self, 'userID', 'tagID', 'order', 'childID')">&gt;&gt;&gt;</a>
+        <a href="reporequests?start=#echo $reqStart + $reqRange#$P($self, *Pvars)">&gt;&gt;&gt;</a>
         #end if
       </td>
     </tr>
