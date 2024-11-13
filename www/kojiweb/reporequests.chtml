@@ -57,9 +57,9 @@
       <th><a href="reporequests?$P($self, *Pvars, toggleOrder='id', prefix='')">ID</a> $util.sortImage($self, 'id')</th>
       <th><a href="reporequests?$P($self, *Pvars, toggleOrder='priority', prefix='')">Priority</a> $util.sortImage($self, 'priority')</th>
       <th><a href="reporequests?$P($self, *Pvars, toggleOrder='tag_name', prefix='')">Tag</a> $util.sortImage($self, 'tag_name')</th>
-      <th>Active</th>
       <th>Task</th>
       <th>Repo</th>
+      <th>Status</th>
     </tr>
     #if $len($reqs) > 0
       #for $req in $reqs
@@ -72,7 +72,6 @@
             <a href="reporequests?tag=$req.tag_id$P($self, 'active', 'order')">↻</a>
             #end if
           </td>
-          <td>$req.active</td>
           #if $req.task_id
           <td><a href="taskinfo?taskID=$req.task_id">$req.task_id</a></td>
           #else
@@ -83,6 +82,16 @@
           #else
           <td>...</td>
           #end if
+          <td>
+          ## simulate a more helpful status
+          #if $req.active
+          $util.imageTag('waiting')
+          #elif $req.repo_id
+          $util.imageTag('yes')
+          #else
+          $util.imageTag('no')
+          #end if
+          </td>
         </tr>
       #end for
     #else
