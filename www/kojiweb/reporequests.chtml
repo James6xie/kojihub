@@ -71,7 +71,7 @@
           <td>
             <a href="taginfo?tagID=$req.tag_id">$req.tag_name</a>
             #if not $tag
-            <a href="reporequests?tag=$req.tag_id$P($self, 'active', 'order')">↻</a>
+            <a href="reporequests?tag=$req.tag_id$P($self, 'active', 'order')" title="Filter by tag">↻</a>
             #end if
           </td>
           #if $req.task_id
