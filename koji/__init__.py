@@ -38,6 +38,7 @@ import os.path
 import pwd
 import random
 import re
+import shutil
 import socket
 import struct
 import sys
@@ -2028,8 +2029,7 @@ def downloadFile(url, path=None, fo=None):
 
     resp = request_with_retry().get(url, stream=True)
     try:
-        for chunk in resp.iter_content(chunk_size=8192):
-            fo.write(chunk)
+        shutil.copyfileobj(resp.raw, fo)
     finally:
         resp.close()
     resp.raise_for_status()
