@@ -138,6 +138,7 @@ monitor commands:
         block-notification        Block user's notifications
         edit-notification         Edit user's notification
         list-notifications        List user's notifications and blocks
+        list-repo-requests        List current repo requests
         remove-notification       Remove user's notifications
         scheduler-info            Show information about scheduling
         scheduler-logs            Query scheduler logs
