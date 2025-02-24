@@ -211,7 +211,7 @@ class FieldStorageCompat(Mapping):
     """Emulate the parts of cgi.FieldStorage that we need"""
 
     def __init__(self, environ):
-        data = parse_qs(environ.get('QUERY_STRING', ''), strict_parsing=True,
+        data = parse_qs(environ.get('QUERY_STRING', ''), strict_parsing=False,
                         keep_blank_values=True)
         # replace singleton lists with single values
         for arg in data:
