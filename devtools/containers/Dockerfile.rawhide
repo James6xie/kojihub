@@ -5,9 +5,12 @@ RUN \
   gcc \
   glibc-langpack-en \
   krb5-devel \
+  python3-cheetah \
   python3-defusedxml \
   python3-devel \
+  python3-dnf \
   python3-librepo \
+  python3-rpm \
   python3-setuptools \
   python3-tox \
   rpm-build && \

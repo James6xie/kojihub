@@ -1,13 +1,16 @@
-FROM registry.fedoraproject.org/fedora:37
+FROM registry.fedoraproject.org/fedora:42
 RUN \
   dnf -y update --nodocs --setopt=install_weak_deps=False && \
   dnf install -y --nodocs --setopt=install_weak_deps=False \
   gcc \
   glibc-langpack-en \
   krb5-devel \
+  python3-cheetah \
   python3-defusedxml \
   python3-devel \
+  python3-dnf \
   python3-librepo \
+  python3-rpm \
   python3-setuptools \
   python3-tox \
   rpm-build && \

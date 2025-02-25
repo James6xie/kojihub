@@ -1,5 +1,9 @@
 FROM quay.io/centos/centos:stream8
 
+RUN rm -f /etc/yum.repos.d/*
+
+ADD files/centos8-eol.repo /etc/yum.repos.d/centos8-eol.repo
+
 RUN \
   dnf -y update --nodocs --setopt=install_weak_deps=False && \
   dnf install -y --nodocs --setopt=install_weak_deps=False epel-release && \
