@@ -939,6 +939,7 @@ INSERT INTO archivetypes (name, description, extensions) VALUES ('vhdx', 'Hyper-
 INSERT INTO archivetypes (name, description, extensions) VALUES ('wsf', 'Windows script file', 'wsf');
 INSERT INTO archivetypes (name, description, extensions) VALUES ('box', 'Vagrant Box Image', 'box');
 INSERT INTO archivetypes (name, description, extensions) VALUES ('raw-xz', 'xz compressed raw disk image', 'raw.xz');
+INSERT INTO archivetypes (name, description, extensions) VALUES ('raw-zst', 'zst compressed raw disk image', 'raw.zst');
 INSERT INTO archivetypes (name, description, extensions) VALUES ('json', 'JSON data', 'json');
 INSERT INTO archivetypes (name, description, extensions) VALUES ('key', 'Key file', 'key');
 INSERT INTO archivetypes (name, description, extensions) VALUES ('dot', 'DOT graph description', 'dot gv');
