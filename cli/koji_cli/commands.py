@@ -8417,6 +8417,8 @@ def handle_scheduler_logs(goptions, session, args):
                       help="Logs until given timestamp (included)")
     parser.add_option("--limit", action="store", type=int, default=None,
                       help="Limit data to last N items. [default: %default]")
+    parser.add_option("--watch", action="store_true",
+                      help="Monitor scheduler logs")
     (options, args) = parser.parse_args(args)
     if len(args) != 0:
         parser.error("There are no arguments for this command")
@@ -8436,31 +8438,21 @@ def handle_scheduler_logs(goptions, session, args):
         clauses.append(['msg_ts', '>=', options.from_ts])
     if options.to_ts:
         clauses.append(['msg_ts', '<', options.to_ts])
+    if options.watch:
+        if session.hub_version < (1, 35, 0):
+            parser.error('This option is not supported with hub version %s' % session.hub_version_str)
+        if options.to_ts:
+            parser.error('The --watch option cannot be used with --to')
 
     fields = ('id', 'task_id', 'host_id', 'host_name', 'msg_ts', 'msg')
     kwargs = {'clauses': clauses, 'fields': fields}
     if session.hub_version < (1, 34, 0):
         error("Hub version is %s and doesn't support scheduler methods "
               "introduced in 1.34." % session.hub_version_str)
+
     if options.limit is not None:
         if session.hub_version >= (1, 34, 1):
             kwargs['opts'] = {'order': '-id', 'limit': options.limit}
-    logs = session.scheduler.getLogMessages(**kwargs)
-
-    if options.limit is not None:
-        if session.hub_version >= (1, 34, 1):
-            # server did it for us, but we need to reverse
-            # don't use reversed() as it will be exhausted after modification loop later
-            logs.reverse()
-        else:
-            # emulate limit
-            logs = logs[-options.limit:]
-    if session.hub_version < (1, 34, 1):
-        # emulate order
-        logs.sort(key=lambda r: r['id'])
-
-    for log in logs:
-        log['time'] = time.asctime(time.localtime(log['msg_ts']))
 
     mask = ("%(task_id)-10s %(host_name)-20s %(time)-25s %(msg)-30s")
     if not goptions.quiet:
@@ -8473,8 +8465,38 @@ def handle_scheduler_logs(goptions, session, args):
         print(h)
         print('-' * len(h))
 
-    for log in logs:
-        print(mask % log)
+    while True:
+        logs = session.scheduler.getLogMessages(**kwargs)
+
+        if options.limit is not None:
+            if session.hub_version >= (1, 34, 1):
+                # server did it for us, but we need to reverse
+                # don't use reversed() as it will be exhausted after modification loop later
+                logs.reverse()
+            else:
+                # emulate limit
+                logs = logs[-options.limit:]
+        if session.hub_version < (1, 34, 1):
+            # emulate order
+            logs.sort(key=lambda r: r['id'])
+
+        for log in logs:
+            log['time'] = time.asctime(time.localtime(log['msg_ts']))
+
+        for log in logs:
+            print(mask % log)
+
+        if not options.watch:
+            break
+        else:
+            if logs:
+                # update query for next pass
+                last_id = logs[-1]['id']
+                options.limit = None
+                kwargs['opts'] = {'order': 'id'}
+                kwargs['clauses'] = clauses + [['id', '>', last_id]]
+            time.sleep(goptions.poll_interval)
+            continue
 
 
 def handle_promote_build(goptions, session, args):
