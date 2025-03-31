@@ -7795,6 +7795,10 @@ def handle_dist_repo(options, session, args):
     parser.add_option("--no-skip-stat", action='store_false', default=None, dest='skip_stat',
                       help="Don't skip rpm stat during createrepo "
                            "(override default builder setting)")
+    parser.add_option("--with-draft", action='store_true', default=None, dest='with_draft',
+                      help="Include any draft builds in the tag")
+    parser.add_option("--without-draft", action='store_false', default=None, dest='with_draft',
+                      help="Exclude any draft builds in the tag")
     task_opts, args = parser.parse_args(args)
     if len(args) < 1:
         parser.error('You must provide a tag to generate the repo from')
@@ -7885,6 +7889,7 @@ def handle_dist_repo(options, session, args):
         'zck': task_opts.zck,
         'zck_dict_dir': task_opts.zck_dict_dir,
         'write_signed_rpms': task_opts.write_signed_rpms,
+        'with_draft': task_opts.with_draft,
     }
     if task_opts.latest_n:
         opts['latest'] = task_opts.latest_n

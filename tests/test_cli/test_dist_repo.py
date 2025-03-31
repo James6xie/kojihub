@@ -396,6 +396,8 @@ Options:
                         builder setting)
   --no-skip-stat        Don't skip rpm stat during createrepo (override
                         default builder setting)
+  --with-draft          Include any draft builds in the tag
+  --without-draft       Exclude any draft builds in the tag
 """ % self.progname)
 
 

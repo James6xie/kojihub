@@ -6577,11 +6577,11 @@ enabled=1
                                                            arch=a,
                                                            latest=opts['latest'],
                                                            inherit=opts['inherit'],
-                                                           rpmsigs=True)
+                                                           rpmsigs=True,
+                                                           draft=None if opts['with_draft'] in (None, True) else False)
 
             for build in builds:
-                # disable draft for distRepo so far
-                if build.get('draft'):
+                if opts['with_draft'] == None and build.get('draft'):
                     raise koji.BuildError("Draft build: %s is not allowed" % build['nvr'])
                 builddirs[build['id']] = koji.pathinfo.build(build)
             rpms += list(rpm_iter)
