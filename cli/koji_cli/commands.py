@@ -8406,7 +8406,7 @@ def anon_handle_scheduler_info(goptions, session, args):
 def handle_scheduler_logs(goptions, session, args):
     "[monitor] Query scheduler logs"
     usage = "usage: %prog scheduler-logs <options>"
-    parser = OptionParser(usage=get_usage_str(usage))
+    parser = OptionParser(usage=get_usage_str(usage), option_class=TimeOption)
     parser.add_option("--task", type="int", action="store",
                       help="Filter by task ID")
     parser.add_option("--host", type="str", action="store",
@@ -8419,9 +8419,9 @@ def handle_scheduler_logs(goptions, session, args):
                       help="Filter by task method")
     parser.add_option("--owner", type="str", action="store",
                       help="Filter by task owner (name/ID)")
-    parser.add_option("--from", type="float", action="store", dest="from_ts",
+    parser.add_option("--from", "--after", type="time", action="store", dest="from_ts",
                       help="Logs from given timestamp")
-    parser.add_option("--to", type="float", action="store", dest="to_ts",
+    parser.add_option("--to", "--before", type="time", action="store", dest="to_ts",
                       help="Logs until given timestamp (included)")
     parser.add_option("--limit", action="store", type=int, default=None,
                       help="Limit data to last N items. [default: %default]")
