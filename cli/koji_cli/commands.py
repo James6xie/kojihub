@@ -8478,16 +8478,7 @@ def handle_scheduler_logs(goptions, session, args):
         if session.hub_version >= (1, 34, 1):
             kwargs['opts'] = {'order': '-id', 'limit': options.limit}
 
-    mask = ("%(time)-20s %(task_id)-10s %(host_name)-30s %(msg)-30s")
-    if not goptions.quiet:
-        h = mask % {
-            'task_id': 'Task',
-            'host_name': 'Host',
-            'time': 'Time',
-            'msg': 'Message',
-        }
-        print(h)
-        print('-' * len(h))
+    mask = ("%(time)s %(task_id)s %(host_name)s - %(msg)s")
 
     while True:
         logs = session.scheduler.getLogMessages(**kwargs)
