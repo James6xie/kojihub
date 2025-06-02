@@ -12595,51 +12595,81 @@ class RootExports(object):
                  ]
         clauses = []
         if packageID is not None:
+            if packageID == '':
+                raise koji.ParameterError('packageID option is empty')
+            # packageID could be ID or name
             packageID = get_package_id(packageID)
             if not packageID:
                 return []
             clauses.append('package.id = %(packageID)i')
         if userID is not None:
+            if userID == '':
+                raise koji.ParameterError('userID option is empty')
+            # userID could be ID or name
             userinfo = get_user(userID)
             if not userinfo:
                 return []
             userID = userinfo['id']
             clauses.append('users.id = %(userID)i')
         if volumeID is not None:
+            if volumeID == '':
+                raise koji.ParameterError('volumeID option is empty')
             clauses.append('volume.id = %(volumeID)i')
         if taskID is not None:
+            if taskID == '':
+                raise koji.ParameterError('taskID option is empty')
             if taskID == -1:
                 clauses.append('build.task_id IS NOT NULL')
             else:
                 clauses.append('build.task_id = %(taskID)i')
         if source is not None:
+            if source == '':
+                raise koji.ParameterError('source option is empty')
             source = self._prepareSearchTerms(source, 'glob')
             clauses.append('build.source ilike %(source)s')
-        if prefix:
+        if prefix is not None:
+            if prefix == '':
+                raise koji.ParameterError('prefix option is empty')
             clauses.append("package.name ilike %(prefix)s || '%%'")
-        if pattern:
+        if pattern is not None:
+            if pattern == '':
+                raise koji.ParameterError('pattern option is empty')
             pattern = self._prepareSearchTerms(pattern, 'glob')
             clauses.append("package.name || '-' || build.version || '-' || build.release"
                            " ilike %(pattern)s")
         if state is not None:
+            if state == '':
+                raise koji.ParameterError('state option is empty')
             clauses.append('build.state = %(state)i')
-        if createdBefore:
+        if createdBefore is not None:
+            if createdBefore == '':
+                raise koji.ParameterError('createdBefore option is empty')
+            clauses.append('build.state = %(state)i')
             if not isinstance(createdBefore, str):
                 createdBefore = convert_timestamp(createdBefore)
             clauses.append('events.time < %(createdBefore)s')
-        if createdAfter:
+        if createdAfter is not None:
+            if createdAfter == '':
+                raise koji.ParameterError('createdAfter option is empty')
             if not isinstance(createdAfter, str):
                 createdAfter = convert_timestamp(createdAfter)
             clauses.append('events.time > %(createdAfter)s')
-        if completeBefore:
+        if completeBefore is not None:
+            if completeBefore == '':
+                raise koji.ParameterError('completeBefore option is empty')
             if not isinstance(completeBefore, str):
                 completeBefore = convert_timestamp(completeBefore)
             clauses.append('build.completion_time < %(completeBefore)s')
-        if completeAfter:
+        if completeAfter is not None:
+            if completeAfter == '':
+                raise koji.ParameterError('completeAfter option is empty')
             if not isinstance(completeAfter, str):
                 completeAfter = convert_timestamp(completeAfter)
             clauses.append('build.completion_time > %(completeAfter)s')
-        if cgID:
+        if cgID is not None:
+            if cgID == '':
+                raise koji.ParameterError('cgID option is empty')
+            # cgID could be ID or name
             cgID = lookup_name('content_generator', cgID, strict=False)
             if not cgID:
                 return []
@@ -12672,6 +12702,9 @@ class RootExports(object):
             joins.append('image_builds ON build.id = image_builds.build_id')
             fields.append(('image_builds.build_id', 'build_id'))
         else:
+            if type == '':
+                raise koji.ParameterError('type option is empty')
+            # type could be ID or name
             btype = lookup_name('btype', type, strict=False)
             if not btype:
                 raise koji.GenericError('unsupported build type: %s' % type)
