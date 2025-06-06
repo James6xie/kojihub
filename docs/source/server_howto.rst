@@ -165,11 +165,25 @@ koji components.
     nsComment                       = "OpenSSL Generated Certificate"
     subjectKeyIdentifier            = hash
     authorityKeyIdentifier          = keyid,issuer:always
+    keyUsage                        = critical, digitalSignature, keyEncipherment
+    extendedKeyUsage                = clientAuth, serverAuth
+    subjectAltName                  = @alt_names
 
     [v3_ca]
     subjectKeyIdentifier            = hash
     authorityKeyIdentifier          = keyid:always,issuer:always
-    basicConstraints                = CA:true
+    basicConstraints                = critical, CA:true
+    keyUsage                        = critical, digitalSignature, keyCertSign, cRLSign
+    subjectAltName                  = @alt_names
+
+    [v3_req]
+    basicConstraints                = CA:FALSE
+    keyUsage                        = digitalSignature, keyEncipherment
+    extendedKeyUsage                = serverAuth, clientAuth
+    subjectAltName                  = @alt_names
+
+    [alt_names]
+    DNS.1                           = $ENV::DNS_NAME
 
 Although it is not required, it is recommended that you edit the default values
 in the ``[req_distinguished_name]`` section of the configuration to match the
@@ -264,7 +278,11 @@ called ``kojiadmin``.
 
     openssl genrsa -out private/${user}.key 2048
     cat ssl.cnf | sed 's/insert_hostname/'${user}'/'> ssl2.cnf
-    openssl req -config ssl2.cnf -new -nodes -out certs/${user}.csr -key private/${user}.key
+
+    # export variable DNS_NAME for environment substitution in openssl configuration
+    export DNS_NAME=$2
+
+    openssl req -config ssl2.cnf -new -nodes -out certs/${user}.csr -key private/${user}.key -reqexts v3_req
     openssl ca -config ssl2.cnf -keyfile private/${caname}_ca_cert.key -cert ${caname}_ca_cert.crt \
         -out certs/${user}.crt -outdir certs -infiles certs/${user}.csr
     cat certs/${user}.crt private/${user}.key > ${user}.pem
