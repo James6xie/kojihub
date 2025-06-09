@@ -853,6 +853,26 @@ allow Apache access to NFS::
 
     root@localhost$ setsebool -P httpd_use_nfs=1
 
+Firewalld Configuration
+^^^^^^^^^^^^^^^^^^^^^^^
+
+To ensure that the Koji web interface and hub can be accessed from other systems,
+the firewall must allow incoming connections on ports 80 (HTTP) and 443 (HTTPS).
+
+Note: The instructions here assume that you are using RHEL 7 or later,
+where firewalld is the default firewall management service.
+For systems running earlier versions (such as RHEL 6 or CentOS 6), firewall
+configuration must be performed using iptables.::
+
+    root@localhost$ firewall-cmd --permanent --zone=public --add-service=http
+    root@localhost$ firewall-cmd --permanent --zone=public --add-port=80/tcp
+
+    root@localhost$ firewall-cmd --permanent --zone=public --add-service=https
+    root@localhost$ firewall-cmd --permanent --zone=public --add-port=443/tcp
+
+    root@localhost$ firewall-cmd --reload
+
+
 Check Your Configuration
 ^^^^^^^^^^^^^^^^^^^^^^^^
 
