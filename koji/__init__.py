@@ -587,7 +587,7 @@ def ensuredir(directory):
 def _lstat(path):
     # os.lstat, but returns None if file does not exist
     try:
-        return os.lstat(fn)
+        return os.lstat(path)
     except FileNotFoundError:
         return None
 
