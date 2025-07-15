@@ -12,10 +12,11 @@ from koji import ensuredir
 
 
 class TestEnsureDir(unittest.TestCase):
+    @mock.patch('os.lstat')
     @mock.patch('os.mkdir')
     @mock.patch('os.path.exists')
-    @mock.patch('os.path.isdir')
-    def test_ensuredir_errors(self, mock_isdir, mock_exists, mock_mkdir):
+    @mock.patch('stat.S_ISDIR')
+    def test_ensuredir_errors(self, mock_isdir, mock_exists, mock_mkdir, mock_lstat):
         mock_exists.return_value = False
         with self.assertRaises(OSError) as cm:
             ensuredir('/')

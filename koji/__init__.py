@@ -38,6 +38,7 @@ import pwd
 import random
 import re
 import socket
+import stat
 import struct
 import sys
 import tempfile
