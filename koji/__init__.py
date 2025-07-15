@@ -566,14 +566,31 @@ def ensuredir(directory):
         if head:
             ensuredir(head)
         # note: if head is blank, then we've reached the top of a relative path
+        logger = logging.getLogger('koji')
         try:
             os.mkdir(directory)
         except OSError:
-            # do not thrown when dir already exists (could happen in a race)
-            if not os.path.isdir(directory):
-                # something else must have gone wrong
+            # do not throw when dir already exists (could happen in a race)
+            st = _lstat(directory)
+            if st is None:
+                logger.error('Failed to create directory: %s', directory)
                 raise
+            elif not stat.S_ISDIR(st.st_mode):
+                logger.error('Exists, but not a directory: %s (mode=0%o)', directory, st.st_mode)
+                raise
+            else:
+                logger.warning('Directory already exists: %s', directory)
+                # no error
     return directory
+
+
+def _lstat(path):
+    # os.lstat, but returns None if file does not exist
+    try:
+        return os.lstat(fn)
+    except FileNotFoundError:
+        return None
+
 
 # END kojikamid dup #
 
