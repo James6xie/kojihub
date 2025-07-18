@@ -56,3 +56,69 @@ class TestEnsureDir(unittest.TestCase):
         self.assertEqual(mock_isdir.call_count, 1)
         mock_mkdir.assert_has_calls([mock.call('/path/foo'),
                                      mock.call('/path/foo/bar')])
+
+
+class TestEnsureDirRace(unittest.TestCase):
+
+    def setUp(self):
+        self.lstat = mock.patch('os.lstat').start()
+        self.mkdir = mock.patch('os.mkdir').start()
+        self.exists = mock.patch('os.path.exists').start()
+        self.isdir = mock.patch('stat.S_ISDIR').start()
+        self._listdir = mock.patch('koji._listdir').start()
+
+    def tearDown(self):
+        mock.patch.stopall()
+
+    def test_ensuredir_errors2(self):
+        self.exists.return_value = False
+        self.isdir.return_value = False
+        self.lstat.side_effect = OSError(errno.ENOENT, 'error msg')
+        self.mkdir.side_effect = OSError(errno.EEXIST, 'error msg')
+        self._listdir.side_effect = None
+        with self.assertRaises(OSError) as cm:
+            ensuredir('path')
+        self.assertEqual(cm.exception.args[0], errno.EEXIST)
+
+    def test_ensuredir_error_listdir_works(self):
+        self.exists.return_value = False
+        self.isdir.return_value = False
+        self.lstat.side_effect = OSError(errno.ENOENT, 'error msg')
+        self.mkdir.side_effect = OSError(errno.EEXIST, 'error msg')
+        self._listdir.side_effect = [[]]
+        with self.assertRaises(OSError) as cm:
+            ensuredir('path')
+        self.assertEqual(cm.exception.args[0], errno.EEXIST)
+
+    def test_ensuredir_error_not_in_parent(self):
+        self.exists.return_value = False
+        self.isdir.return_value = False
+        self.lstat.side_effect = OSError(errno.ENOENT, 'error msg')
+        self.mkdir.side_effect = [None, OSError(errno.EEXIST, 'error msg'), OSError(errno.EEXIST, 'error msg')]
+        # mkdir for parent succeeds, but fails for child (and retry)
+        self._listdir.side_effect = [[], []]
+        with self.assertRaises(OSError) as cm:
+            ensuredir('parent/path')
+        self.assertEqual(cm.exception.args[0], errno.EEXIST)
+
+    def test_ensuredir_error_in_parent(self):
+        self.exists.return_value = False
+        self.isdir.return_value = False
+        self.lstat.side_effect = OSError(errno.ENOENT, 'error msg')
+        self.mkdir.side_effect = [None, OSError(errno.EEXIST, 'error msg'), OSError(errno.EEXIST, 'error msg')]
+        # mkdir for parent succeeds, but fails for child (and retry)
+        self._listdir.side_effect = [['path'], []]
+        with self.assertRaises(OSError) as cm:
+            ensuredir('parent/path')
+        self.assertEqual(cm.exception.args[0], errno.EEXIST)
+
+    def test_ensuredir_retry_works(self):
+        self.exists.return_value = False
+        self.isdir.return_value = False
+        self.lstat.side_effect = OSError(errno.ENOENT, 'error msg')
+        self.mkdir.side_effect = [OSError(errno.EEXIST, 'error msg'), None]
+        self._listdir.side_effect = [None]
+        ensuredir('path')
+
+
+# the end
