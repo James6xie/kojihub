@@ -554,6 +554,7 @@ def ensuredir(directory):
     :raises OSError: If argument already exists and is not a directory, or
                      error occurs from underlying `os.mkdir`.
     """
+    start_ts = time.time()
     directory = os.path.normpath(directory)
     if os.path.exists(directory):
         if not os.path.isdir(directory):
@@ -568,10 +569,15 @@ def ensuredir(directory):
             ensuredir(head)
         # note: if head is blank, then we've reached the top of a relative path
         logger = logging.getLogger('koji')
+        pre_mkdir_ts = time.time()
         try:
             os.mkdir(directory)
         except OSError:
             # do not throw when dir already exists (could happen in a race)
+            error_ts = time.time()
+            total_ms = (error_ts - start_ts) * 1000
+            mkdir_ms = (error_ts - pre_mkdir_ts) * 1000
+            logger.warning('mkdir failed after %.3f ms, %.3f since start', mkdir_ms, total_ms)
             st = _lstat(directory)
             if st is None:
                 logger.error('Failed to create directory: %s', directory)
