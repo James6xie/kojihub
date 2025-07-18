@@ -575,7 +575,24 @@ def ensuredir(directory):
             st = _lstat(directory)
             if st is None:
                 logger.error('Failed to create directory: %s', directory)
-                raise
+                # more debug checks
+                if head:
+                    siblings = _listdir(head)
+                    if not siblings:
+                        logger.error('Unable to read parent dir: %s', head)
+                    elif tail in siblings:
+                        logger.error('Missing dir %s appears in parent listdir', directory)
+                # does listdir work any better than lstat?
+                contents = _listdir(directory)
+                if contents is not None:
+                    logger.error('Missing dir can be listed: %s', directory)
+                # do we get the same error on retry?
+                try:
+                    os.mkdir(directory)
+                except OSError:
+                    logger.error('Second mkdir failed for %s', directory)
+                    raise
+                logger.warning('Second mkdir succeeded for %s', directory)
             elif not stat.S_ISDIR(st.st_mode):
                 logger.error('Exists, but not a directory: %s (mode=0%o)', directory, st.st_mode)
                 raise
@@ -589,6 +606,14 @@ def _lstat(path):
     # os.lstat, but returns None if file does not exist
     try:
         return os.lstat(path)
+    except FileNotFoundError:
+        return None
+
+
+def _listdir(path):
+    # os.listdir, but returns None if dir does not exist
+    try:
+        return os.listdir(path)
     except FileNotFoundError:
         return None
 
